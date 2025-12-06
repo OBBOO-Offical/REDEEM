@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Redeem</title>
+  <style>
+    /* Full-screen center layout */
+    html,body {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg,#0f172a 0%, #0b1220 100%);
+      color: #fff;
+    }
+
+    .center {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .redeem-btn {
+      appearance: none;
+      border: none;
+      padding: 16px 36px;
+      font-size: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(90deg,#06b6d4,#3b82f6);
+      color: white;
+      box-shadow: 0 8px 24px rgba(11,92,166,0.35);
+      transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+
+    .redeem-btn:active { transform: translateY(2px) scale(.997); }
+    .redeem-btn:focus { outline: 3px solid rgba(99,102,241,.22); outline-offset: 4px; }
+
+    .message {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      transition: transform .25s ease, opacity .25s ease;
+      opacity: 0;
+      transform: translateY(12px) scale(.99);
+      pointer-events: none;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Size for the redeemed text */
+    .redeemed-text {
+      font-size: clamp(28px, 8vw, 96px);
+      line-height: 1;
+      color: #fffb;
+      text-shadow: 0 6px 30px rgba(59,130,246,0.25), 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    /* Small hint under the button (optional) */
+    .hint { font-size: 13px; color: rgba(255,255,255,0.6); }
+  </style>
+</head>
+<body>
+  <div class="center" role="main">
+    <button id="redeemBtn" class="redeem-btn" aria-controls="result" aria-expanded="false">
+      Redeem
+    </button>
+
+    <div id="result" class="message" aria-live="polite" aria-atomic="true">
+      <div id="redeemedText" class="redeemed-text"></div>
+    </div>
+
+    <div class="hint">Click the button to redeem.</div>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('redeemBtn');
+      const result = document.getElementById('result');
+      const redeemedText = document.getElementById('redeemedText');
+
+      // The exact text the user requested:
+      const REDEEMED_STRING = "YOU HAVE REDEEMED";
+
+      let redeemed = false;
+
+      btn.addEventListener('click', () => {
+        if (redeemed) {
+          // If already redeemed, give a small pulse feedback
+          btn.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.04)' },
+            { transform: 'scale(1)' }
+          ], { duration: 220 });
+          return;
+        }
+
+        redeemed = true;
+        // show the message
+        redeemedText.textContent = REDEEMED_STRING;
+        result.classList.add('show');
+
+        // update accessibility attributes
+        btn.setAttribute('aria-expanded', 'true');
+
+        // replace the button with a subtle disabled state
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.style.cursor = 'default';
+
+        // optional confetti-like visual pulse (simple)
+        document.body.insertAdjacentHTML('beforeend', `
+          <svg id="pulse" width="0" height="0" style="position:fixed">
+            <defs>
+              <radialGradient id="g" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        `);
+        const pulse = document.createElement('div');
+        pulse.style.position = 'fixed';
+        pulse.style.left = '50%';
+        pulse.style.top = '50%';
+        pulse.style.transform = 'translate(-50%,-50%)';
+        pulse.style.width = '24rem';
+        pulse.style.height = '24rem';
+        pulse.style.borderRadius = '50%';
+        pulse.style.pointerEvents = 'none';
+        pulse.style.background = 'radial-gradient(circle at 30% 20%, rgba(99,102,241,0.14), rgba(96,165,250,0.06) 30%, transparent 60%)';
+        pulse.style.opacity = '0';
+        pulse.style.transition = 'opacity .4s ease, transform .6s ease';
+        document.body.appendChild(pulse);
+        requestAnimationFrame(() => {
+          pulse.style.opacity = '1';
+          pulse.style.transform = 'translate(-50%,-50%) scale(1.08)';
+        });
+        setTimeout(() => {
+          pulse.style.opacity = '0';
+          setTimeout(() => pulse.remove(), 700);
+        }, 350);
+      });
+    })();
+  </script>
+</body>
+</html>
